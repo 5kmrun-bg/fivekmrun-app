@@ -6,6 +6,7 @@ import 'package:fivekmrun_flutter/donate/donate_page.dart';
 import 'package:fivekmrun_flutter/offline_chart/add_offline_entry_page.dart';
 import 'package:fivekmrun_flutter/offline_chart/offline_chart_details_page.dart';
 import 'package:fivekmrun_flutter/offline_chart/offline_chart_page.dart';
+import 'package:fivekmrun_flutter/offline_chart/selfie_week_results_page.dart';
 import 'package:fivekmrun_flutter/events/event_results_page.dart';
 import 'package:fivekmrun_flutter/events/events_page.dart';
 import 'package:fivekmrun_flutter/profile.dart';
@@ -28,6 +29,9 @@ final Map<String, WidgetBuilder> runsTabRoutes = {
   '/': (context) => const UserRunsPage(),
   '/run-details': (context) => const RunDetailsPage(),
   '/event-results': (context) => const EventResultsPage(),
+  '/selfie-week-results': (context) => const SelfieWeekResultsPage(),
+  // Opened by tapping a selfie result that has a map.
+  '/details': (context) => const OfflineChartDetailsPage(),
 };
 
 class Home extends StatefulWidget {

@@ -1,3 +1,4 @@
+import 'package:fivekmrun_flutter/common/date_extensions.dart';
 import 'package:fivekmrun_flutter/state/fetch_exception.dart';
 import 'package:fivekmrun_flutter/state/result_model.dart';
 import 'package:flutter/widgets.dart';
@@ -35,6 +36,11 @@ class OfflineResultsResource extends ChangeNotifier {
 
   Future<List<Result>?> getThisWeekResults() async {
     return _loadResultByWeek("");
+  }
+
+  /// The results of the week that [date] is in.
+  Future<List<Result>?> getWeekResults(DateTime date) async {
+    return _loadResultByWeek(date.isoWeekPath());
   }
 
   Future<List<Result>?> getPastWeekResults() async {

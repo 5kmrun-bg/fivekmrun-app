@@ -25,6 +25,9 @@ class Run {
   final int? distance;
   final String? totalTime;
 
+  /// Selfie runs only. The weekly rankings are grouped by it, not by [date].
+  final DateTime? uploadDate;
+
   // Calculated
   int? differenceFromPrevious;
   int? differenceFromBest;
@@ -45,7 +48,8 @@ class Run {
       this.pace,
       this.runType = RunType.official,
       this.distance,
-      this.totalTime})
+      this.totalTime,
+      this.uploadDate})
       : id = ("$date#$time#$location").hashCode;
 
   Run.fromJson(dynamic json)
@@ -63,7 +67,8 @@ class Run {
         notes = "",
         pace = timeInSecondsToPace(json["r_time"]),
         runType = RunType.official,
-        distance = 5000;
+        distance = 5000,
+        uploadDate = null;
 
   // For XLrun — same r_*/n_name shape as the regular result endpoint (see
   // Run.fromJson), but n_name carries "<place> <distance> км" instead of a
@@ -87,7 +92,8 @@ class Run {
         pace = timeInSecondsToPace(json["r_time"],
             distanceMeters: _xlDistanceMetersFromName(json["n_name"]) ?? 5000),
         runType = RunType.xl,
-        distance = _xlDistanceMetersFromName(json["n_name"]);
+        distance = _xlDistanceMetersFromName(json["n_name"]),
+        uploadDate = null;
 
   static List<Run> listFromJson(Map<String, dynamic> json) {
     List<dynamic> runs = json["runners"];
@@ -99,6 +105,7 @@ class Run {
       : id = json["s_id"],
         eventId = null, //json["r_eventid"],
         date = DateTime.parse(json["s_start_date"]),
+        uploadDate = DateTime.tryParse(json["s_cr_date"] ?? ""),
         time = timeInSecondsToString(json["s_time"]),
         timeInSeconds = json["s_time"],
         location = "", //json["n_name"],
