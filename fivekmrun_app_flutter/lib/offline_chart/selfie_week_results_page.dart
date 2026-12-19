@@ -14,8 +14,16 @@ class SelfieWeekResultsPage extends StatefulWidget {
 
 class _SelfieWeekResultsPageState extends State<SelfieWeekResultsPage> {
   // Late, so it loads once and not on every rebuild.
-  late final Future<List<Result>?> _results = OfflineResultsResource()
+  late Future<List<Result>?> _results = _load();
+
+  Future<List<Result>?> _load() => OfflineResultsResource()
       .getWeekResults(ModalRoute.of(context)!.settings.arguments as DateTime);
+
+  void _retry() {
+    setState(() {
+      _results = _load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +38,25 @@ class _SelfieWeekResultsPageState extends State<SelfieWeekResultsPage> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // No data also covers a failed load: for some weeks the server
-          // answers with an error page that can't be parsed.
+          // Null when the load threw or the response wasn't JSON. The run's
+          // week has at least that run, so this is never just an empty week.
           final results = snapshot.data;
-          if (results == null || results.isEmpty) {
+          if (results == null) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(texts.selfie_week_results_page_error),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: _retry,
+                    child: Text(texts.selfie_week_results_page_retry),
+                  ),
+                ],
+              ),
+            );
+          }
+          if (results.isEmpty) {
             return Center(child: Text(texts.results_list_no_results));
           }
 

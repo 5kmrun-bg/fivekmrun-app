@@ -75,21 +75,25 @@ String _selfieWeek() => jsonEncode({
 /// URLs requested during the current test.
 final List<Uri> requests = [];
 
+/// A 200 response labelled as JSON, which is how the server labels its error
+/// pages too.
+http.Response _jsonResponse(String body, {int status = 200}) =>
+    http.Response.bytes(utf8.encode(body), status,
+        headers: {"content-type": "application/json; charset=utf-8"});
+
 /// Answers every HTTP request made inside [body] with the fake results, or with
-/// [response] if given.
-Future<void> withFakeResults(Future<void> Function() body, {String? response}) {
+/// [answer] if given.
+Future<void> withFakeResults(Future<void> Function() body,
+    {http.Response Function()? answer}) {
   requests.clear();
   return http.runWithClient(
     body,
     () => MockClient((request) async {
       requests.add(request.url);
+      if (answer != null) return answer();
       final selfie =
           request.url.toString().startsWith(constants.offlineChartEndpointUrl);
-      return http.Response.bytes(
-          utf8.encode(response ??
-              (selfie ? _selfieWeek() : jsonEncode(_results()))),
-          200,
-          headers: {"content-type": "application/json; charset=utf-8"});
+      return _jsonResponse(selfie ? _selfieWeek() : jsonEncode(_results()));
     }),
   );
 }
@@ -222,16 +226,60 @@ void main() {
     });
   });
 
-  testWidgets('an unreadable week response shows that there are no results',
-      (tester) async {
-    // What the server sends for some weeks, still labelled as JSON.
-    await withFakeResults(response: "<br />\n<b>Notice</b>: ...", () async {
+  final failures = <String, http.Response Function()>{
+    "there is no connection": () => throw http.ClientException("offline"),
+    "the server fails": () => _jsonResponse("{}", status: 500),
+    // What the server sends for a week with no uploads.
+    "the response is unreadable": () =>
+        _jsonResponse("<br />\n<b>Notice</b>: ..."),
+  };
+  for (final failure in failures.entries) {
+    testWidgets('the selfie results show an error when ${failure.key}',
+        (tester) async {
+      await withFakeResults(answer: failure.value, () async {
+        await openRunDetails(tester, _run(type: RunType.selfie));
+
+        await tester.tap(find.text("Пълно класиране"));
+        await tester.pumpAndSettle();
+
+        expect(find.text("Резултатите не можаха да се заредят"),
+            findsOneWidget);
+        expect(find.text("Опитай отново"), findsOneWidget);
+        expect(find.text("Няма резултати"), findsNothing);
+      });
+    });
+  }
+
+  testWidgets('retrying loads the selfie results', (tester) async {
+    var offline = true;
+    await withFakeResults(answer: () {
+      if (offline) throw http.ClientException("offline");
+      return _jsonResponse(_selfieWeek());
+    }, () async {
+      await openRunDetails(tester, _run(type: RunType.selfie));
+      await tester.tap(find.text("Пълно класиране"));
+      await tester.pumpAndSettle();
+
+      offline = false;
+      await tester.tap(find.text("Опитай отново"));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Selfie Runner"), findsOneWidget);
+      expect(find.text("Опитай отново"), findsNothing);
+      expect(requests, hasLength(2));
+    });
+  });
+
+  testWidgets('an empty week shows that there are no results', (tester) async {
+    await withFakeResults(answer: () => _jsonResponse('{"runners": []}'),
+        () async {
       await openRunDetails(tester, _run(type: RunType.selfie));
 
       await tester.tap(find.text("Пълно класиране"));
       await tester.pumpAndSettle();
 
       expect(find.text("Няма резултати"), findsOneWidget);
+      expect(find.text("Опитай отново"), findsNothing);
     });
   });
 

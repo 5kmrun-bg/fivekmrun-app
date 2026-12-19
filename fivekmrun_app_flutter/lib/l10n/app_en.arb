@@ -104,6 +104,8 @@
     "offline_chart_details_page_disqualified": "disqualified",
 
     "results_list_no_results": "No results",
+  "selfie_week_results_page_error": "Couldn't load the results",
+  "selfie_week_results_page_retry": "Try again",
     "results_list_anonymous":"Anonymous",
     "results_list_search_bar":"Search by name or id",
 

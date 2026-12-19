@@ -104,6 +104,8 @@
   "offline_chart_details_page_disqualified": "дисквалифициран",
 
   "results_list_no_results": "Няма резултати",
+  "selfie_week_results_page_error": "Резултатите не можаха да се заредят",
+  "selfie_week_results_page_retry": "Опитай отново",
   "results_list_anonymous":"Анонимен",
   "results_list_search_bar":"Търси по име или номер",
   
