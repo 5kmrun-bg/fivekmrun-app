@@ -9,9 +9,8 @@ import 'package:fivekmrun_flutter/l10n/app_localizations.dart';
 class RunDetailsPage extends StatelessWidget {
   const RunDetailsPage({super.key});
 
-  /// The event to show full results for, or null for selfie runs, which have
-  /// no event. The results page only reads the id, and uses the XL results
-  /// for an [XLEvent].
+  /// The event to show full results for, or null if the run has none. The
+  /// results page only reads the id, and uses the XL results for an [XLEvent].
   Event? _eventFor(Run run) {
     final id = run.eventId;
     if (id == null) return null;
@@ -76,7 +75,9 @@ class RunDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final Run run = ModalRoute.of(context)?.settings.arguments as Run;
     final theme = Theme.of(context);
-    final Event? event = _eventFor(run);
+    // Selfie runs have no event, their results are the week of the upload.
+    final bool isSelfie = run.runType == RunType.selfie;
+    final Object? resultsArguments = isSelfie ? run.uploadDate : _eventFor(run);
 
     return Scaffold(
       appBar: AppBar(title: Text(run.displayDate)),
@@ -177,15 +178,16 @@ class RunDetailsPage extends StatelessWidget {
                 ],
               ),
             const SizedBox(height: 20),
-            if (event != null)
+            if (resultsArguments != null)
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.leaderboard),
                   label: Text(AppLocalizations.of(context)!
                       .run_details_page_full_results),
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed("/event-results", arguments: event),
+                  onPressed: () => Navigator.of(context).pushNamed(
+                      isSelfie ? "/selfie-week-results" : "/event-results",
+                      arguments: resultsArguments),
                 ),
               ),
             // if (!run.isSelfie)

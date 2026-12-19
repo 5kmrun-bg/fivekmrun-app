@@ -94,6 +94,25 @@ void main() {
     });
   });
 
+  group('Run.fromSelfieJson upload date', () {
+    Map<String, dynamic> json(String? uploaded) => {
+          "s_id": 9,
+          "s_start_date": "2021-06-15 08:00:00",
+          "s_cr_date": uploaded,
+          "s_time": 1500,
+          "s_finish_pos": 2,
+        };
+
+    test('is read from s_cr_date', () {
+      final run = Run.fromSelfieJson(json("2021-06-21 09:30:00"));
+      expect(run.uploadDate, DateTime(2021, 6, 21, 9, 30));
+    });
+
+    test('is null when missing', () {
+      expect(Run.fromSelfieJson(json(null)).uploadDate, isNull);
+    });
+  });
+
   group('Run.selfieListFromJson', () {
     test('maps the "runs" array', () {
       final json = {
